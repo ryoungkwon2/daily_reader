@@ -129,6 +129,12 @@
       '<p class="small">총 ' + Object.keys(readIds()).length + '편 읽음 · 최장 ' + longestStreak() + '일 연속</p></section>';
   }
 
+  function vocabHTML(a) {
+    if (!a.vocab || !a.vocab.length) return '';
+    return '<aside class="vocab" aria-label="오늘의 어휘"><h2>오늘의 어휘</h2><p>본문에서 표시된 단어입니다. 뜻을 떠올려 보고, 오늘 한 번 직접 써 보세요.</p><dl>' +
+      a.vocab.map(function (v) { return '<dt>' + esc(v.word) + '</dt><dd>' + esc(v.meaning) + '</dd>'; }).join('') + '</dl></aside>';
+  }
+
   function sourcesHTML(a) {
     if (!a.sources || !a.sources.length) return '';
     return '<aside class="sources" aria-label="참고한 자료"><h2>참고한 자료</h2><p>아래 자료를 바탕으로 새로 정리한 글입니다. 더 깊이 알고 싶다면 원문을 확인해 보세요.</p><ul>' +
@@ -160,7 +166,7 @@
       '<div class="meta"><span class="chip">' + esc(a.category) + '</span><span>' + esc(longDate(a.date)) + '</span><span>약 ' + a.minutes + '분</span></div>' +
       '<h1>' + esc(a.title) + '</h1><p class="lead">' + esc(a.summary) + '</p>' +
       '<div class="body" id="body">' + a.html + '</div>' +
-      sourcesHTML(a) + '<div id="doneWrap">' + doneBoxHTML(a) + '</div>' +
+      vocabHTML(a) + sourcesHTML(a) + '<div id="doneWrap">' + doneBoxHTML(a) + '</div>' +
       '<nav class="pager" aria-label="이전 다음 글">' +
       (older ? '<a href="#/a/' + older.date + '"><small>← 이전 글</small>' + esc(older.title) + '</a>' : '<span class="gap"></span>') +
       (newer ? '<a href="#/a/' + newer.date + '"><small>다음 글 →</small>' + esc(newer.title) + '</a>' : '<span class="gap"></span>') +

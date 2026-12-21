@@ -88,6 +88,13 @@ main { max-width: 980px; margin: 0 auto; padding: 8px 20px 96px; outline: none; 
 
 .notice { font-family: var(--sans); font-size: 16px; background: var(--warn-soft); color: var(--warn); padding: 10px 14px; border-radius: 12px; margin: 14px 0 0; }
 
+.body mark.vw { background: none; color: inherit; font-weight: 700; border-bottom: 2px solid var(--accent); padding-bottom: 1px; }
+.vocab { margin: 2.2em 0 0; padding: 16px 18px; border-radius: 14px; border: 1px solid var(--line); background: var(--accent-soft); font-family: var(--sans); }
+.vocab h2 { font-size: 1rem; margin: 0 0 6px; }
+.vocab p { margin: 0 0 10px; font-size: 14px; color: var(--muted); line-height: 1.55; }
+.vocab dl { margin: 0; }
+.vocab dt { font-weight: 700; font-size: 1.05rem; margin-top: 10px; }
+.vocab dd { margin: 2px 0 0; font-size: 16px; line-height: 1.65; }
 .sources { margin: 2.2em 0 0; padding: 16px 18px; border-radius: 14px; border: 1px dashed var(--line); font-family: var(--sans); }
 .sources h2 { font-size: 1rem; margin: 0 0 6px; }
 .sources p { margin: 0 0 8px; font-size: 14px; color: var(--muted); line-height: 1.55; }
