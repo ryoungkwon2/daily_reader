@@ -14,7 +14,7 @@ const types = {
   '.png': 'image/png', '.ico': 'image/x-icon',
 };
 // 사이트 공개에 필요한 파일만 내보냄(작성 도구·원고·설정 파일은 노출하지 않음)
-const allowed = (rel) => /^(index\.html|style\.css|app\.js|icon\.svg|manifest\.webmanifest|data\/articles\.js)$/.test(rel);
+const allowed = (rel) => /^(index\.html|style\.css|app\.js|icon\.svg|icon-(180|192|512)\.png|manifest\.webmanifest|data\/articles\.js)$/.test(rel);
 
 createServer(async (req, res) => {
   try {
