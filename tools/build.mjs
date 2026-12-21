@@ -1,0 +1,94 @@
+// content/articles/*.md  →  data/articles.js (사이트가 읽는 파일) 로 변환합니다.
+// 사용법: node tools/build.mjs
+import { readdirSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+const dir = join(root, 'content', 'articles');
+const topics = JSON.parse(readFileSync(join(root, 'content', 'topics.json'), 'utf8'));
+const { min, max } = topics.targetChars || { min: 3000, max: 3500 };
+
+const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const inline = (s) =>
+  esc(s)
+    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+    .replace(/(^|[^*])\*(?!\s)(.+?)\*(?!\*)/g, '$1<em>$2</em>');
+
+function parse(file) {
+  const raw = readFileSync(join(dir, file), 'utf8').replace(/\r\n/g, '\n');
+  const m = raw.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);
+  if (!m) throw new Error(`${file}: 머리말(---)이 없습니다`);
+  const meta = {};
+  for (const line of m[1].split('\n')) {
+    const i = line.indexOf(':');
+    if (i > 0) meta[line.slice(0, i).trim()] = line.slice(i + 1).trim();
+  }
+  for (const k of ['title', 'date', 'category', 'summary'])
+    if (!meta[k]) throw new Error(`${file}: 머리말에 ${k}가 없습니다`);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(meta.date)) throw new Error(`${file}: date 형식은 YYYY-MM-DD`);
+  if (file.replace(/\.md$/, '') !== meta.date) throw new Error(`${file}: 파일명과 date가 다릅니다`);
+
+  let body = m[2].trim();
+  // 맨 끝의 '## 참고한 자료' 구역: "- 제목 | https://주소" 형식. 본문 글자 수에서는 제외.
+  const sources = [];
+  const sm = body.match(/\n+## 참고한 자료\s*\n([\s\S]*)$/);
+  if (sm) {
+    body = body.slice(0, sm.index).trim();
+    for (const line of sm[1].split('\n')) {
+      const x = line.match(/^- (.+?)\s*\|\s*(https?:\/\/\S+)\s*$/);
+      if (x) sources.push({ title: x[1].trim(), url: x[2] });
+      else if (line.trim()) throw new Error(`${file}: 참고 자료 형식 오류 → "- 제목 | https://주소": ${line}`);
+    }
+  }
+  const html = [];
+  let list = null;
+  const flush = () => { if (list) { html.push(`<ul>${list.join('')}</ul>`); list = null; } };
+  for (const block of body.split(/\n{2,}/)) {
+    const lines = block.split('\n');
+    if (lines.every((l) => /^- /.test(l))) {
+      flush();
+      html.push(`<ul>${lines.map((l) => `<li>${inline(l.slice(2))}</li>`).join('')}</ul>`);
+    } else if (/^## /.test(block)) {
+      html.push(`<h2>${inline(block.slice(3))}</h2>`);
+    } else if (/^> /.test(block)) {
+      html.push(`<blockquote>${inline(lines.map((l) => l.replace(/^> ?/, '')).join(' '))}</blockquote>`);
+    } else {
+      html.push(`<p>${inline(lines.join(' '))}</p>`);
+    }
+  }
+  const plain = body.replace(/^## /gm, '').replace(/^- /gm, '').replace(/^> ?/gm, '').replace(/\*/g, '').replace(/\n+/g, '');
+  const chars = [...plain].length;
+  return {
+    id: meta.date,
+    date: meta.date,
+    title: meta.title,
+    category: meta.category,
+    topic: meta.topic || meta.title,
+    summary: meta.summary,
+    sources,
+    chars,
+    minutes: Math.max(1, Math.round(chars / 330)),
+    html: html.join('\n'),
+  };
+}
+
+const files = readdirSync(dir).filter((f) => /^\d{4}-\d{2}-\d{2}\.md$/.test(f)).sort();
+const articles = files.map(parse).sort((a, b) => b.date.localeCompare(a.date));
+
+let warn = 0;
+for (const a of articles) {
+  const bad = a.chars < min || a.chars > max;
+  if (bad) warn++;
+  console.log(`${a.date}  ${a.category}  ${a.chars}자 ${bad ? '⚠ 분량 범위(' + min + '~' + max + ') 벗어남' : 'OK'}  ${a.title}${a.sources.length ? '  [출처 ' + a.sources.length + '건]' : '  [출처 없음]'}`);
+}
+
+mkdirSync(join(root, 'data'), { recursive: true });
+const meta = articles.map(({ html, ...rest }) => rest);
+writeFileSync(
+  join(root, 'data', 'articles.js'),
+  `// 자동 생성 파일입니다. 직접 고치지 말고 content/articles/*.md 를 고친 뒤 node tools/build.mjs 를 실행하세요.\nwindow.ARTICLES = ${JSON.stringify(articles)};\n`
+);
+writeFileSync(join(root, 'data', 'index.json'), JSON.stringify(meta, null, 1));
+console.log(`\n총 ${articles.length}편 → data/articles.js` + (warn ? `  (분량 경고 ${warn}건)` : ''));
+process.exit(0);

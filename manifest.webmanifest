@@ -1,0 +1,13 @@
+{
+  "name": "오늘의 읽기",
+  "short_name": "오늘의 읽기",
+  "description": "하루 10분, 매일 한 편 읽는 개인 맞춤 읽을거리",
+  "lang": "ko",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#fbf8f2",
+  "theme_color": "#fbf8f2",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

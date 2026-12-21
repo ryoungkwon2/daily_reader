@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>오늘의 읽기</title>
+<meta name="description" content="하루 10분, 매일 한 편 읽는 개인 맞춤 읽을거리">
+<meta name="theme-color" content="#fbf8f2">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script>
+// 깜빡임 방지: 저장된 테마/글자 설정을 화면이 그려지기 전에 적용
+try {
+  var s = JSON.parse(localStorage.getItem('dr.settings') || '{}');
+  var r = document.documentElement;
+  if (s.theme && s.theme !== 'auto') r.setAttribute('data-theme', s.theme);
+  if (s.size) r.style.setProperty('--fs', s.size + 'px');
+  if (s.font === 'serif') r.setAttribute('data-font', 'serif');
+} catch (e) {}
+</script>
+</head>
+<body>
+<div id="progress" class="progress" aria-hidden="true"><i></i></div>
+
+<header class="top">
+  <a class="brand" href="#/" aria-label="오늘의 읽기 홈">
+    <span class="logo" aria-hidden="true">읽</span><span>오늘의 읽기</span>
+  </a>
+  <nav class="tabs" id="tabs" aria-label="주 메뉴">
+    <a href="#/" data-tab="today">오늘</a>
+    <a href="#/archive" data-tab="archive">지난 글</a>
+    <a href="#/stats" data-tab="stats">기록</a>
+  </nav>
+  <button class="icon-btn" id="openSettings" aria-label="글자와 화면 설정">Aa</button>
+</header>
+
+<main id="app" tabindex="-1" aria-live="polite"></main>
+
+<div class="pill" id="pill" hidden></div>
+
+<dialog id="settings" aria-labelledby="settingsTitle">
+  <form method="dialog" class="settings-box">
+    <h2 id="settingsTitle">읽기 설정</h2>
+
+    <div class="row">
+      <span class="lbl">글자 크기</span>
+      <div class="stepper">
+        <button type="button" id="sizeDown" aria-label="글자 작게">가−</button>
+        <output id="sizeOut" aria-live="polite">보통</output>
+        <button type="button" id="sizeUp" aria-label="글자 크게">가＋</button>
+      </div>
+    </div>
+
+    <div class="row">
+      <span class="lbl">화면 모드</span>
+      <div class="seg" role="radiogroup" aria-label="화면 모드" id="themeSeg">
+        <button type="button" role="radio" data-theme-opt="auto">자동</button>
+        <button type="button" role="radio" data-theme-opt="light">라이트</button>
+        <button type="button" role="radio" data-theme-opt="dark">다크</button>
+      </div>
+    </div>
+
+    <div class="row">
+      <span class="lbl">글꼴</span>
+      <div class="seg" role="radiogroup" aria-label="글꼴" id="fontSeg">
+        <button type="button" role="radio" data-font-opt="sans">고딕</button>
+        <button type="button" role="radio" data-font-opt="serif">명조</button>
+      </div>
+    </div>
+
+    <p class="preview">가나다라마바사 — 이 크기로 읽게 됩니다.</p>
+    <button class="btn primary wide" value="close">닫기</button>
+  </form>
+</dialog>
+
+<noscript><p style="padding:24px">이 사이트는 자바스크립트가 필요합니다.</p></noscript>
+<script src="data/articles.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
