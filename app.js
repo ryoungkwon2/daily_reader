@@ -129,10 +129,16 @@
       '<p class="small">총 ' + Object.keys(readIds()).length + '편 읽음 · 최장 ' + longestStreak() + '일 연속</p></section>';
   }
 
+  // 뜻풀이에 '예:'가 있으면 예문을 다음 줄에 따로 보여 줍니다.
+  function meaningHTML(m) {
+    var i = m.indexOf(' 예:');
+    return i < 0 ? esc(m) : esc(m.slice(0, i)) + '<span class="ex">' + esc(m.slice(i + 1)) + '</span>';
+  }
+
   function vocabHTML(a) {
     if (!a.vocab || !a.vocab.length) return '';
     return '<aside class="vocab" aria-label="오늘의 어휘"><h2>오늘의 어휘</h2><p>본문에서 표시된 단어입니다. 뜻을 떠올려 보고, 오늘 한 번 직접 써 보세요.</p><dl>' +
-      a.vocab.map(function (v) { return '<dt>' + esc(v.word) + '</dt><dd>' + esc(v.meaning) + '</dd>'; }).join('') + '</dl></aside>';
+      a.vocab.map(function (v) { return '<dt>' + esc(v.word) + '</dt><dd>' + meaningHTML(v.meaning) + '</dd>'; }).join('') + '</dl></aside>';
   }
 
   function sourcesHTML(a) {
@@ -235,6 +241,21 @@
     window.scrollTo(0, 0);
   }
 
+  /* ---------- 라우트: 어휘장 ---------- */
+  function renderWords() {
+    setTab('words');
+    document.title = '어휘장 · 오늘의 읽기';
+    var items = [];
+    ARTICLES.forEach(function (a) { (a.vocab || []).forEach(function (v) { items.push({ v: v, a: a }); }); });
+    var html = '<div class="words"><h1 class="page-title">어휘장</h1><p class="sub">지금까지 나온 ' + items.length + '개입니다. 뜻을 먼저 떠올린 뒤 단어를 눌러 확인해 보세요.</p>';
+    html += items.length ? '<ul>' + items.map(function (x) {
+      return '<li><details><summary>' + esc(x.v.word) + '</summary><p>' + meaningHTML(x.v.meaning) + '</p>' +
+        '<a href="#/a/' + x.a.date + '">' + esc(shortDate(x.a.date)) + ' · ' + esc(x.a.title) + '</a></details></li>';
+    }).join('') + '</ul>' : '<p class="empty">아직 모인 단어가 없어요.</p>';
+    $app.innerHTML = html + '</div>';
+    window.scrollTo(0, 0);
+  }
+
   /* ---------- 라우트: 기록 ---------- */
   var calMonth = null, selDay = null;
   function renderStats() {
@@ -334,6 +355,7 @@
       if (a) renderArticle(a, { tab: a === todayArticle() ? 'today' : 'archive' });
       else { setTab('archive'); $app.innerHTML = '<p class="empty">없는 글입니다. <a href="#/archive">지난 글 목록</a>으로 가 보세요.</p>'; }
     } else if (h === '#/archive') renderArchive();
+    else if (h === '#/words') renderWords();
     else if (h === '#/stats') renderStats();
     else renderArticle(todayArticle(), { isToday: true, tab: 'today' });
   }

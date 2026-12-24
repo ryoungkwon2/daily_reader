@@ -107,6 +107,20 @@ for (const a of articles) {
   console.log(`${a.date}  ${a.category}  ${a.chars}자 ${bad ? '⚠ 분량 범위(' + min + '~' + max + ') 벗어남' : 'OK'}  ${a.title}${a.sources.length ? '  [출처 ' + a.sources.length + '건]' : '  [출처 없음]'}${a.vocab.length ? '  [어휘 ' + a.vocab.length + '개]' : '  [어휘 없음]'}`);
 }
 
+// 최신 글의 출처 수 확인(이전에 게시한 글은 검사하지 않음)
+const need = topics.minSources || 0;
+const latest = articles[0];
+if (latest && latest.date >= '2026-12-25' && latest.sources.length < need)
+  console.warn(`⚠ ${latest.date}: 참고 자료가 ${latest.sources.length}건입니다(기준 ${need}건 이상). 관련 문서를 더 열어 읽고 추가한 뒤 다시 빌드하세요. 열 수 있는 자료가 정말 없으면 지어내지 말고 그대로 게시한 뒤 보고에 적습니다.`);
+
+// 최신 글의 어휘가 이전 글과 겹치는지 확인
+if (latest && latest.date >= '2026-12-25') {
+  const used = new Set(articles.slice(1).flatMap((a) => a.vocab.map((v) => v.word)));
+  for (const v of latest.vocab)
+    if (used.has(v.word))
+      console.warn(`⚠ ${latest.date}: 어휘 '${v.word}'는 이전 글에서 이미 다뤘습니다. 다른 단어로 바꾼 뒤 다시 빌드하세요.`);
+}
+
 mkdirSync(join(root, 'data'), { recursive: true });
 const meta = articles.map(({ html, ...rest }) => rest);
 writeFileSync(

@@ -96,6 +96,17 @@ main { max-width: 980px; margin: 0 auto; padding: 8px 20px 96px; outline: none; 
 .vocab dl { margin: 0; }
 .vocab dt { font-weight: 700; font-size: 1.05rem; margin-top: 10px; }
 .vocab dd { margin: 2px 0 0; font-size: 16px; line-height: 1.65; }
+.vocab .ex, .words .ex { display: block; color: var(--muted); }
+
+/* 어휘장 */
+.words { max-width: 36em; margin: 0 auto; }
+.words ul { list-style: none; padding: 0; margin: 14px 0 0; display: grid; gap: 10px; font-family: var(--sans); }
+.words details { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 4px 18px; }
+.words summary { cursor: pointer; font-weight: 700; font-size: 1.05rem; min-height: 48px; display: flex; align-items: center; justify-content: space-between; }
+.words summary::after { content: "뜻 보기"; font-size: 13px; font-weight: 600; color: var(--muted); }
+.words details[open] summary::after { content: "접기"; }
+.words details p { margin: 0 0 8px; font-size: 16px; line-height: 1.65; }
+.words details a { display: inline-block; font-size: 14px; padding-bottom: 12px; }
 .sources { margin: 2.2em 0 0; padding: 16px 18px; border-radius: 14px; border: 1px dashed var(--line); font-family: var(--sans); }
 .sources h2 { font-size: 1rem; margin: 0 0 6px; }
 .sources p { margin: 0 0 8px; font-size: 14px; color: var(--muted); line-height: 1.55; }
