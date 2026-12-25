@@ -96,7 +96,25 @@ main { max-width: 980px; margin: 0 auto; padding: 8px 20px 96px; outline: none; 
 .vocab dl { margin: 0; }
 .vocab dt { font-weight: 700; font-size: 1.05rem; margin-top: 10px; }
 .vocab dd { margin: 2px 0 0; font-size: 16px; line-height: 1.65; }
-.vocab .ex, .words .ex { display: block; color: var(--muted); }
+.body { position: relative; }
+.body mark.vw { cursor: pointer; }
+.body mark.vw[aria-expanded="true"] { background: var(--accent-soft); }
+.vpop { position: absolute; left: 0; right: 0; z-index: 5; padding: 12px 16px; border-radius: 14px; border: 2px solid var(--accent); background: var(--surface); box-shadow: 0 8px 24px rgba(0,0,0,.18); font-family: var(--sans); font-size: 16px; line-height: 1.65; cursor: pointer; }
+.quiz { margin: 2.2em 0 0; font-family: var(--sans); }
+.quiz h2 { font-size: 1.15rem; margin: 0 0 4px; }
+.quiz .hint { margin: 0; font-size: 14px; color: var(--muted); line-height: 1.55; }
+.quiz .q { margin-top: 24px; }
+.quiz .qt { margin: 0 0 10px; font-weight: 700; font-size: .9rem; line-height: 1.6; }
+.quiz .choice { display: block; width: 100%; min-height: 48px; margin-top: 8px; padding: 11px 16px; text-align: left; font: inherit; font-size: 16px; line-height: 1.55; color: var(--text); background: var(--surface); border: 1px solid var(--line); border-radius: 12px; cursor: pointer; }
+.quiz .choice.right { border: 2px solid var(--accent); background: var(--accent-soft); }
+.quiz .choice.wrong { border: 2px solid var(--warn); background: var(--warn-soft); }
+.quiz .solved .choice { cursor: default; }
+.quiz .mk { display: block; font-size: 13px; font-weight: 700; }
+.quiz .explain:not(:empty) { margin-top: 10px; font-size: 15px; line-height: 1.7; }
+.quiz .score:not(:empty) { margin: 20px 0 0; font-weight: 700; font-size: 16px; }
+.quiz .think { margin-top: 24px; padding: 14px 18px; border-radius: 14px; background: var(--accent-soft); }
+.quiz .think p { margin: 6px 0 0; font-size: 16px; line-height: 1.7; }
+.vocab .ex, .words .ex, .vpop .ex { display: block; color: var(--muted); }
 
 /* 어휘장 */
 .words { max-width: 36em; margin: 0 auto; }

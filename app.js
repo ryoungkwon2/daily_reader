@@ -137,9 +137,79 @@
 
   function vocabHTML(a) {
     if (!a.vocab || !a.vocab.length) return '';
-    return '<aside class="vocab" aria-label="오늘의 어휘"><h2>오늘의 어휘</h2><p>본문에서 표시된 단어입니다. 뜻을 떠올려 보고, 오늘 한 번 직접 써 보세요.</p><dl>' +
+    return '<aside class="vocab" aria-label="오늘의 어휘"><h2>오늘의 어휘</h2><p>본문의 밑줄 친 단어를 누르면 그 자리에서 뜻을 볼 수 있어요. 오늘 한 번 직접 써 보세요.</p><dl>' +
       a.vocab.map(function (v) { return '<dt>' + esc(v.word) + '</dt><dd>' + meaningHTML(v.meaning) + '</dd>'; }).join('') + '</dl></aside>';
   }
+
+  function quizHTML(a) {
+    if (!a.quiz || !a.quiz.length) return '';
+    return '<section class="quiz" aria-label="생각해 볼 문제"><h2>생각해 볼 문제</h2><p class="hint">보기를 누르면 정답과 해설이 나옵니다. 풀지 않아도 읽기 완료는 할 수 있어요.</p>' +
+      a.quiz.map(function (q, i) {
+        return '<div class="q" data-q="' + i + '"><p class="qt">' + (q.type ? '<span class="chip">' + esc(q.type) + '</span> ' : '') + (i + 1) + '. ' + esc(q.question) + '</p>' +
+          q.choices.map(function (c, j) { return '<button type="button" class="choice" data-c="' + j + '">' + esc(c) + '</button>'; }).join('') +
+          '<div class="explain" aria-live="polite"></div></div>';
+      }).join('') +
+      '<p class="score" role="status"></p>' +
+      (a.think ? '<div class="think"><b>더 생각해 보기</b><p>' + esc(a.think) + '</p></div>' : '') + '</section>';
+  }
+  function bindQuiz(a) {
+    var solved = 0, right = 0;
+    $app.querySelectorAll('.quiz .q').forEach(function (box) {
+      var q = a.quiz[+box.dataset.q];
+      var buttons = box.querySelectorAll('.choice');
+      buttons.forEach(function (b) {
+        b.addEventListener('click', function () {
+          if (box.classList.contains('solved')) return;
+          box.classList.add('solved');
+          var ok = +b.dataset.c === q.answer;
+          solved++; if (ok) right++;
+          buttons.forEach(function (x) {
+            x.setAttribute('aria-disabled', 'true');
+            if (+x.dataset.c === q.answer) { x.classList.add('right'); x.insertAdjacentHTML('beforeend', '<span class="mk">✓ 정답</span>'); }
+          });
+          if (!ok) { b.classList.add('wrong'); b.insertAdjacentHTML('beforeend', '<span class="mk">✕ 내 선택</span>'); }
+          box.querySelector('.explain').innerHTML = '<b>' + (ok ? '맞았어요.' : '아쉬워요.') + '</b> ' + esc(q.explain);
+          if (solved === a.quiz.length) $app.querySelector('.quiz .score').textContent = a.quiz.length + '문제 중 ' + right + '문제를 맞혔어요.';
+        });
+      });
+    });
+  }
+
+  /* ---------- 본문 단어 뜻 펼치기 ---------- */
+  function closeWordPops() {
+    document.querySelectorAll('.vpop').forEach(function (p) { p.remove(); });
+    document.querySelectorAll('mark.vw[aria-expanded="true"]').forEach(function (m) { m.setAttribute('aria-expanded', 'false'); });
+  }
+  function bindWords(a) {
+    var body = document.getElementById('body');
+    body.querySelectorAll('mark.vw').forEach(function (mark) {
+      var word = mark.textContent;
+      var v = (a.vocab || []).filter(function (x) { return x.word === word; })[0];
+      if (!v) return;
+      mark.setAttribute('role', 'button');
+      mark.setAttribute('tabindex', '0');
+      mark.setAttribute('aria-expanded', 'false');
+      var pop = null;
+      function toggle() {
+        var open = mark.getAttribute('aria-expanded') === 'true';
+        closeWordPops();
+        if (open) return;
+        pop = document.createElement('div');
+        pop.className = 'vpop';
+        pop.setAttribute('role', 'status');
+        pop.innerHTML = '<b>' + esc(v.word) + '</b> ' + meaningHTML(v.meaning);
+        pop.style.top = (mark.getBoundingClientRect().bottom - body.getBoundingClientRect().top + 6) + 'px';
+        pop.addEventListener('click', toggle);
+        body.appendChild(pop);
+        mark.setAttribute('aria-expanded', 'true');
+      }
+      mark.addEventListener('click', toggle);
+      mark.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } });
+    });
+  }
+  var lastWidth = window.innerWidth;
+  window.addEventListener('resize', function () { if (window.innerWidth !== lastWidth) { lastWidth = window.innerWidth; closeWordPops(); } });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeWordPops(); });
 
   function sourcesHTML(a) {
     if (!a.sources || !a.sources.length) return '';
@@ -172,7 +242,7 @@
       '<div class="meta"><span class="chip">' + esc(a.category) + '</span><span>' + esc(longDate(a.date)) + '</span><span>약 ' + a.minutes + '분</span></div>' +
       '<h1>' + esc(a.title) + '</h1><p class="lead">' + esc(a.summary) + '</p>' +
       '<div class="body" id="body">' + a.html + '</div>' +
-      vocabHTML(a) + sourcesHTML(a) + '<div id="doneWrap">' + doneBoxHTML(a) + '</div>' +
+      quizHTML(a) + vocabHTML(a) + sourcesHTML(a) + '<div id="doneWrap">' + doneBoxHTML(a) + '</div>' +
       '<nav class="pager" aria-label="이전 다음 글">' +
       (older ? '<a href="#/a/' + older.date + '"><small>← 이전 글</small>' + esc(older.title) + '</a>' : '<span class="gap"></span>') +
       (newer ? '<a href="#/a/' + newer.date + '"><small>다음 글 →</small>' + esc(newer.title) + '</a>' : '<span class="gap"></span>') +
@@ -180,6 +250,8 @@
     $app.innerHTML = html;
     document.title = a.title + ' · 오늘의 읽기';
     window.scrollTo(0, 0);
+    bindWords(a);
+    bindQuiz(a);
 
     var btn = document.getElementById('doneBtn');
     if (btn) btn.addEventListener('click', function () {
@@ -375,7 +447,7 @@
   dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
   function step(delta) {
     var i = Math.min(SIZES.length - 1, Math.max(0, sizeIndex() + delta));
-    settings.size = SIZES[i]; saveSet(); applySettings(); syncSettingsUI(); updateProgress();
+    closeWordPops(); settings.size = SIZES[i]; saveSet(); applySettings(); syncSettingsUI(); updateProgress();
   }
   document.getElementById('sizeDown').addEventListener('click', function () { step(-1); });
   document.getElementById('sizeUp').addEventListener('click', function () { step(1); });
@@ -383,7 +455,7 @@
     b.addEventListener('click', function () { settings.theme = b.dataset.themeOpt; saveSet(); applySettings(); syncSettingsUI(); });
   });
   document.querySelectorAll('[data-font-opt]').forEach(function (b) {
-    b.addEventListener('click', function () { settings.font = b.dataset.fontOpt; saveSet(); applySettings(); syncSettingsUI(); updateProgress(); });
+    b.addEventListener('click', function () { closeWordPops(); settings.font = b.dataset.fontOpt; saveSet(); applySettings(); syncSettingsUI(); updateProgress(); });
   });
 
   applySettings();
